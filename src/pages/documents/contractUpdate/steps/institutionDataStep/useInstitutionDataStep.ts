@@ -20,28 +20,28 @@ const institutionFields: Array<{
   id: string;
   getValue: (party?: Party, billing?: Billing) => string | undefined;
 }> = [
-  { id: 'businessName', getValue: (party) => party?.description },
-  { id: 'registeredOffice', getValue: (party) => party?.registeredOffice },
-  { id: 'zipCode', getValue: (party) => party?.zipCode },
-  { id: 'city', getValue: (party) => party?.city },
-  { id: 'county', getValue: (party) => party?.county },
-  { id: 'digitalAddress', getValue: (party) => party?.digitalAddress },
-  { id: 'fiscalCode', getValue: (party) => party?.fiscalCode },
-  { id: 'vatNumber', getValue: (party, billing) => billing?.vatNumber || party?.vatNumber },
-  {
-    id: 'recipientCode',
-    getValue: (party, billing) => billing?.recipientCode || party?.recipientCode,
-  },
-  { id: 'supportEmail', getValue: (party) => party?.supportEmail },
-  {
-    id: 'geographicTaxonomies',
-    getValue: (party) =>
-      party?.geographicTaxonomies
-        ?.map((taxonomy) => taxonomy.desc)
-        .filter(Boolean)
-        .join(', '),
-  },
-];
+    { id: 'businessName', getValue: (party) => party?.description },
+    { id: 'registeredOffice', getValue: (party) => party?.registeredOffice },
+    { id: 'zipCode', getValue: (party) => party?.zipCode },
+    { id: 'city', getValue: (party) => party?.city },
+    { id: 'county', getValue: (party) => party?.county },
+    { id: 'digitalAddress', getValue: (party) => party?.digitalAddress },
+    { id: 'fiscalCode', getValue: (party) => party?.fiscalCode },
+    { id: 'vatNumber', getValue: (party, billing) => billing?.vatNumber || party?.vatNumber },
+    {
+      id: 'recipientCode',
+      getValue: (party, billing) => billing?.recipientCode || party?.recipientCode,
+    },
+    { id: 'supportEmail', getValue: (party) => party?.supportEmail },
+    {
+      id: 'geographicTaxonomies',
+      getValue: (party) =>
+        party?.geographicTaxonomies
+          ?.map((taxonomy) => taxonomy.desc)
+          .filter(Boolean)
+          .join(', '),
+    },
+  ];
 
 export const useInstitutionDataStep = () => {
   const { t } = useTranslation();
@@ -56,7 +56,7 @@ export const useInstitutionDataStep = () => {
   }));
 
   const assistanceParams = new URLSearchParams({
-    ...(productId && { productId }),
+    productId: 'prod-selfcare',
     cat: 'contract-update',
   });
   const assistanceUrl = `${ENV.URL_FE.ASSISTANCE}?${assistanceParams.toString()}`;
