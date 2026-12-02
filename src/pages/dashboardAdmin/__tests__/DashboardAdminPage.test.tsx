@@ -154,4 +154,43 @@ describe('DashboardAdminPage', () => {
       ]);
     }
   );
+
+  it.each(['resolves', 'rejects'])(
+    'ignores an abandoned list permission request that %s after entering institution detail',
+    async (outcome) => {
+      let resolvePermissions!: (value: typeof permissionsResponse) => void;
+      let rejectPermissions!: (error: Error) => void;
+      const abandonedRequest = new Promise<typeof permissionsResponse>((resolve, reject) => {
+        resolvePermissions = resolve;
+        rejectPermissions = reject;
+      });
+      vi.mocked(getPermissionsAdminService).mockReturnValueOnce(abandonedRequest);
+      const { store, history } = renderAdmin(createStore(), '/dashboard/admin/onboardings');
+      await waitFor(() => expect(getPermissionsAdminService).toHaveBeenCalledTimes(1));
+
+      act(() => history.push('/dashboard/admin/onboardings/party-1'));
+      expect(await screen.findByTestId('federation-mock')).toBeInTheDocument();
+      act(() =>
+        store.dispatch(
+          setProductPermissions([{ productId: 'party-product', actions: ['party-action'] }])
+        )
+      );
+      const { permissions, adminRoles, appState } = store.getState();
+
+      await act(async () => {
+        if (outcome === 'resolves') {
+          resolvePermissions({ items: [] });
+        } else {
+          rejectPermissions(new Error('abandoned request failed'));
+        }
+        await abandonedRequest.catch(() => {});
+      });
+
+      expect(getPermissionsAdminService).toHaveBeenCalledTimes(2);
+      expect(store.getState().permissions).toEqual(permissions);
+      expect(store.getState().adminRoles).toEqual(adminRoles);
+      expect(store.getState().appState.errors).toEqual(appState.errors);
+      expect(screen.getByTestId('federation-mock')).toBeInTheDocument();
+    }
+  );
 });
