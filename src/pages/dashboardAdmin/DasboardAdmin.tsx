@@ -1,4 +1,3 @@
-import withAdminPermissions from '../../decorators/withAdminPermissions';
 import AdminRemote from '../../microcomponents/admin/AdminRemote';
 import DashboardShell from '../dashboard/DashboardShell';
 
@@ -18,4 +17,4 @@ const DashboardAdminPage: React.FC = () => (
   </DashboardShell>
 );
 
-export default withAdminPermissions(DashboardAdminPage);
+export default DashboardAdminPage;
