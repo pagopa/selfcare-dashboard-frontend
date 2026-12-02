@@ -4,7 +4,9 @@ import { withOnSuccess } from '@pagopa/selfcare-common-frontend/lib/utils/login-
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
+import { useMemo } from 'react';
 import { Route, Router, Switch } from 'react-router-dom';
+import { DashboardAdminMicrofrontendProps } from '../microcomponents/dashboardMicrocomponentsUtils';
 import ROUTES, { BASE_ROUTE, DASHBOARD_ROUTES, RoutesObject } from '../routes';
 import { createStore } from '../redux/store';
 import { getPermissionsAdminService } from '../services/adminService';
@@ -20,8 +22,8 @@ vi.mock('../hooks/useIsPagoPaUser', () => ({
   useIsPagoPaUser: vi.fn(() => true),
 }));
 
-vi.mock('../microcomponents/admin/AdminRemote', () => ({
-  default: () => {
+vi.mock('../microcomponents/admin/RemoteRoutingAdmin', () => {
+  const RequestPage = () => {
     const { hasPermission } = usePermissions();
     return (
       <div>
@@ -29,8 +31,14 @@ vi.mock('../microcomponents/admin/AdminRemote', () => ({
         {hasPermission('prod-io', Actions.ManageAccountPage) && <button>Approva</button>}
       </div>
     );
-  },
-}));
+  };
+  return {
+    default: ({ decorators }: DashboardAdminMicrofrontendProps) => {
+      const Page = useMemo(() => decorators!.withAdminPermissions(RequestPage), [decorators]);
+      return <Page />;
+    },
+  };
+});
 
 const SUBPATH_DEFAULT = (DASHBOARD_ROUTES as RoutesObject).SUBPATH_DEFAULT;
 

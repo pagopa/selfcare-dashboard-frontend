@@ -12,10 +12,12 @@ The micro-frontends used are:
 ## Admin onboarding request permissions
 
 The standalone `/dashboard/admin/onboarding/:tokenId` route loads admin permissions
-through `withAdminPermissions`, just like the normal admin dashboard. Direct links
-and page refreshes therefore restore product permissions from the API instead of
-depending on Redux state left by a previous page. The request remains outside the
-dashboard shell.
+through `withAdminPermissions`, supplied by the host to the admin MFE. The MFE applies
+it to each admin page, so permissions reload on every route entry, including when
+returning from institution detail. The decorator finishes loading before rendering
+the page, allowing institution detail to apply its party-specific permissions afterward
+without competing requests. Direct links also restore admin roles and permissions.
+The onboarding request remains outside the dashboard shell.
 
 ## Documents section
 

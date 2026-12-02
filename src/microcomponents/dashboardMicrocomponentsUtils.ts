@@ -12,7 +12,9 @@ export type MicroComponentsProps = {
 };
 
 export type DashboardAdminMicrofrontendProps = {
-  decorators?: DashboardDecoratorsType;
+  decorators?: {
+    withAdminPermissions: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
+  };
 } & MicroComponentsProps;
 
 export type DashboardMicrofrontendPageProps = {

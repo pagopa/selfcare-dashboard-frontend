@@ -2,7 +2,6 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import { withOnSuccess } from '@pagopa/selfcare-common-frontend/lib/utils/login-utils';
 import { useEffect } from 'react';
 import { Redirect, useParams } from 'react-router-dom';
-import withAdminPermissions from './decorators/withAdminPermissions';
 import { useIsPagoPaUser } from './hooks/useIsPagoPaUser';
 import AdminRemote from './microcomponents/admin/AdminRemote';
 import {
@@ -64,11 +63,9 @@ const PagoPaAdminRoute = ({ children }: { children: React.ReactNode }) => {
   return isPagoPa ? <>{children}</> : null;
 };
 
-const AdminPartyDetail = withAdminPermissions(AdminRemote);
-
 const AdminPartyDetailRoute = () => (
   <PagoPaAdminRoute>
-    <AdminPartyDetail />
+    <AdminRemote />
   </PagoPaAdminRoute>
 );
 
