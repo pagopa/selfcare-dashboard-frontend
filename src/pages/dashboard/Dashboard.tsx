@@ -34,7 +34,7 @@ import { Product, ProductsMap } from '../../model/Product';
 import DashboardShell from './DashboardShell';
 import { useDashboardData } from './hooks/useDashboardData';
 import { useDocumentsSectionVisibility } from './hooks/useDocumentsVisibility';
-import { buildRoutes } from './utils/dashboard-utils';
+import { buildRoutes, getRelativeRoutePath } from './utils/dashboard-utils';
 
 export type DashboardPageProps = {
   party: Party;
@@ -173,73 +173,73 @@ const Dashboard: React.FC = () => {
     >
       <Routes>
         <Route
-          path={`${ENV.ROUTES.USERS}/*`}
+          path={`${getRelativeRoutePath(ENV.ROUTES.USERS, ENV.ROUTES.OVERVIEW)}/*`}
           element={
             <RemoteRoutingUsers
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={dashboardHistory}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
             />
           }
         />
 
         <Route
-          path={`${ENV.ROUTES.PRODUCT_USERS}/*`}
+          path={`${getRelativeRoutePath(ENV.ROUTES.PRODUCT_USERS, ENV.ROUTES.OVERVIEW)}/*`}
           element={
             <RemoteRoutingProductUsers
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={dashboardHistory}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
             />
           }
         />
 
         <Route
-          path={`${ENV.ROUTES.GROUPS}/*`}
+          path={`${getRelativeRoutePath(ENV.ROUTES.GROUPS, ENV.ROUTES.OVERVIEW)}/*`}
           element={
             <RemoteRoutingGroups
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={dashboardHistory}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
             />
           }
         />
 
         <Route
-          path={DASHBOARD_ROUTES.ADD_DELEGATE.path}
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.ADD_DELEGATE.path, ENV.ROUTES.OVERVIEW)}
           element={<AddDelegationPage delegableProducts={delegableProducts} party={party} />}
         />
 
         <Route
-          path={DASHBOARD_ROUTES.DELEGATIONS.path}
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DELEGATIONS.path, ENV.ROUTES.OVERVIEW)}
           element={<DashboardDelegationsPage party={party} delegableProducts={delegableProducts} />}
         />
 
         <Route
-          path={DASHBOARD_ROUTES.TECHPARTNER.path}
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.TECHPARTNER.path, ENV.ROUTES.OVERVIEW)}
           element={<DashboardHandleDelegatesPage party={party} />}
         />
 
         <Route
-          path={DASHBOARD_ROUTES.DOCUMENTS.path}
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DOCUMENTS.path, ENV.ROUTES.OVERVIEW)}
           element={
             <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
               <DashboardDocuments party={party} products={products} />
@@ -248,7 +248,7 @@ const Dashboard: React.FC = () => {
         />
 
         <Route
-          path={DASHBOARD_ROUTES.DOCUMENTS_DETAIL.path}
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DOCUMENTS_DETAIL.path, ENV.ROUTES.OVERVIEW)}
           element={
             <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
               <DashboardDocumentsDetail party={party} products={products} />
@@ -256,7 +256,15 @@ const Dashboard: React.FC = () => {
           }
         />
 
-        {buildRoutes(party, products, activeProducts, productsMap, decorators, DASHBOARD_ROUTES)}
+        {buildRoutes(
+          party,
+          products,
+          activeProducts,
+          productsMap,
+          decorators,
+          DASHBOARD_ROUTES,
+          ENV.ROUTES.OVERVIEW
+        )}
       </Routes>
     </DashboardShell>
   );

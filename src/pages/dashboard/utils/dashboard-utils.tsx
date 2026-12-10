@@ -32,6 +32,16 @@ export const reduceDecorators = (
     (WrappedComponent: React.ComponentType<any>) => WrappedComponent
   );
 
+export const getRelativeRoutePath = (path: string, basePath?: string): string => {
+  if (!basePath) {
+    return path;
+  }
+  if (path === basePath) {
+    return '';
+  }
+  return path.startsWith(`${basePath}/`) ? path.slice(basePath.length + 1) : path;
+};
+
 /**
  * Compute top button text for mobile collapsed side menu.
  * - t is react-i18next translation function
@@ -51,6 +61,49 @@ export const getButtonText = (pathname: string, t: (key: string) => string): str
   return key ? t(pathMap[key]) : t('overview.sideMenu.institutionManagement.overview.title');
 };
 
+const buildRoute = (
+  route: RouteConfig,
+  index: number,
+  party: Party,
+  products: Array<Product>,
+  activeProducts: Array<Product>,
+  productsMap: ProductsMap,
+  decorators: DashboardDecoratorsType,
+  basePath?: string
+): React.ReactElement | undefined => {
+  const { path, exact, component: Component } = route;
+  if (!Component) {
+    return undefined;
+  }
+
+  const WrappedComponent = reduceDecorators(decorators, route)(Component);
+  const relativePath = getRelativeRoutePath(path, basePath);
+  const isIndexRoute = Boolean(basePath && path === basePath);
+  const routeProps = isIndexRoute
+    ? { index: true as const }
+    : {
+        path:
+          exact === false && !relativePath.includes('*')
+            ? `${relativePath.replace(/\/$/, '')}/*`
+            : relativePath,
+      };
+
+  return (
+    <Route
+      key={`${path}-${index}`}
+      {...routeProps}
+      element={
+        <WrappedComponent
+          party={party}
+          products={products}
+          activeProducts={activeProducts}
+          productsMap={productsMap}
+        />
+      }
+    />
+  );
+};
+
 /**
  * Flatten the route config into React Router v7 route elements.
  */
@@ -60,31 +113,30 @@ export const buildRoutes = (
   activeProducts: Array<Product>,
   productsMap: ProductsMap,
   decorators: DashboardDecoratorsType,
-  rs: RoutesObject
-) : Array<React.ReactElement> =>
+  rs: RoutesObject,
+  basePath?: string
+): Array<React.ReactElement> =>
   Object.values(rs).flatMap((route, i) => {
-    const { path, exact, component: Component, subRoutes } = route;
-    const decoratorResult = Component ? reduceDecorators(decorators, route) : undefined;
-    const WrappedComponent = Component && decoratorResult ? decoratorResult(Component) : undefined;
-    return [
-      ...(WrappedComponent
-        ? [
-            <Route
-              key={`${path}-${i}`}
-              path={exact === false && !path.includes('*') ? `${path.replace(/\/$/, '')}/*` : path}
-              element={
-                <WrappedComponent
-                  party={party}
-                  products={products}
-                  activeProducts={activeProducts}
-                  productsMap={productsMap}
-                />
-              }
-            />,
-          ]
-        : []),
-      ...(subRoutes && Object.keys(subRoutes).length > 0
-        ? buildRoutes(party, products, activeProducts, productsMap, decorators, subRoutes)
-        : []),
-    ];
+    const routeElement = buildRoute(
+      route,
+      i,
+      party,
+      products,
+      activeProducts,
+      productsMap,
+      decorators,
+      basePath
+    );
+    const subRoutes = route.subRoutes
+      ? buildRoutes(
+          party,
+          products,
+          activeProducts,
+          productsMap,
+          decorators,
+          route.subRoutes,
+          basePath
+        )
+      : [];
+    return [...(routeElement ? [routeElement] : []), ...subRoutes];
   });

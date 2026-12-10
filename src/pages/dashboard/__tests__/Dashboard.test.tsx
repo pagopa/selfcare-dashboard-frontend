@@ -7,6 +7,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
+import { Route, Routes } from 'react-router';
 import Router from '../../../utils/HistoryRouter';
 import { ProductOnBoardingStatusEnum } from '../../../api/generated/b4f-dashboard/OnboardedProductResource';
 import { TypeEnum as DocumentType } from '../../../api/generated/b4f-dashboard/DocumentResource';
@@ -65,7 +66,8 @@ afterEach(() => {
 
 const renderDashboard = (
   injectedStore?: ReturnType<typeof createStore>,
-  injectedHistory?: ReturnType<typeof createMemoryHistory>
+  injectedHistory?: ReturnType<typeof createMemoryHistory>,
+  nested = false
 ) => {
   const store = injectedStore || createStore();
   const history = injectedHistory || createMemoryHistory();
@@ -73,7 +75,14 @@ const renderDashboard = (
     <ThemeProvider theme={theme}>
       <Router history={history}>
         <Provider store={store}>
-          <Dashboard />
+          {nested ? (
+            <Routes>
+              <Route path="/dashboard/:partyId/*" element={<Dashboard />} />
+              <Route path="*" element={<Dashboard />} />
+            </Routes>
+          ) : (
+            <Dashboard />
+          )}
         </Provider>
       </Router>
     </ThemeProvider>
@@ -120,7 +129,7 @@ test('Test rendering on mobile', async () => {
 
   renderDashboard();
 
-  const overviewButton = await screen.findByText('Panoramica');
+  const overviewButton = await screen.findByRole('button', { name: 'Panoramica' });
   await user.click(overviewButton);
 
   const drawer = await screen.findByRole('presentation');
@@ -190,13 +199,14 @@ describe('Dashboard side menu visibility', () => {
     path: string,
     permissions: Array<{ productId: string; actions: Array<string> }>,
     selectedParty = pspParty,
-    catalog = products
+    catalog = products,
+    nested = true
   ) => {
     (useMediaQuery as Mock).mockReturnValue(false);
     const store = createStore();
     const history = createMemoryHistory();
     history.push(path);
-    renderDashboard(store, history);
+    renderDashboard(store, history, nested);
     act(() => {
       const party = {
         ...selectedParty,
@@ -473,9 +483,13 @@ describe('Dashboard side menu visibility', () => {
   });
 
   test('hides the side menu on full page flows', async () => {
-    renderWithParty('/dashboard/psp1/users/add', [
-      { productId: 'prod-pagopa', actions: ['Selc:ViewBilling'] },
-    ]);
+    renderWithParty(
+      '/dashboard/psp1/users/add',
+      [{ productId: 'prod-pagopa', actions: ['Selc:ViewBilling'] }],
+      pspParty,
+      products,
+      true
+    );
 
     expect(await screen.findByTestId('federation-mock')).toBeInTheDocument();
     expect(screen.queryByText('Panoramica')).not.toBeInTheDocument();
