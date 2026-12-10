@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Router, Switch } from 'react-router-dom';
+import { Routes } from 'react-router';
+import Router from '../../../../utils/HistoryRouter';
 import { mockedParties } from '../../../../services/__mocks__/partyService';
 import { mockedPartyProducts } from '../../../../services/__mocks__/productService';
 import { buildRoutes, getButtonText, reduceDecorators } from '../dashboard-utils';
@@ -86,7 +87,7 @@ describe('buildRoutes', () => {
     history.push(path);
     render(
       <Router history={history}>
-        <Switch>
+        <Routes>
           {buildRoutes(
             mockedParties[0],
             mockedPartyProducts,
@@ -95,7 +96,7 @@ describe('buildRoutes', () => {
             decorators,
             routes
           )}
-        </Switch>
+        </Routes>
       </Router>
     );
   };

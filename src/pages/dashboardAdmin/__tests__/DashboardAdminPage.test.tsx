@@ -143,7 +143,7 @@ describe('DashboardAdminPage', () => {
         { productId: 'party-product', actions: ['party-action'] },
       ]);
 
-      act(() => history.goBack());
+      act(() => history.go(-1));
 
       await waitFor(() => expect(getPermissionsAdminService).toHaveBeenCalledTimes(3));
       await waitFor(() => expect(store.getState().adminRoles.status).toBe('succeeded'));

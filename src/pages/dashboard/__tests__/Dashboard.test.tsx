@@ -7,7 +7,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Router } from 'react-router-dom';
+import Router from '../../../utils/HistoryRouter';
 import { ProductOnBoardingStatusEnum } from '../../../api/generated/b4f-dashboard/OnboardedProductResource';
 import { TypeEnum as DocumentType } from '../../../api/generated/b4f-dashboard/DocumentResource';
 import { StatusEnum } from '../../../api/generated/b4f-dashboard/SubProductResource';

@@ -1,5 +1,5 @@
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
-import { Redirect, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router';
 import withSelectedParty from '../../../decorators/withSelectedParty';
 import { useAppSelector } from '../../../redux/hooks';
 import { partiesSelectors } from '../../../redux/slices/partiesSlice';
@@ -24,7 +24,12 @@ export const ContractUpdateWizardPage = () => {
   );
 
   if (!canUpdateContract) {
-    return <Redirect to={resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId })} />;
+    return (
+      <Navigate
+        to={resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId: partyId ?? '' })}
+        replace
+      />
+    );
   }
 
   return (

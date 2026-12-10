@@ -8,7 +8,7 @@ import { usePermissions } from '@pagopa/selfcare-common-frontend/lib/hooks/usePe
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router';
 import { useAppSelector } from '../../../../redux/hooks';
 import { partiesSelectors } from '../../../../redux/slices/partiesSlice';
 import { DASHBOARD_ROUTES } from '../../../../routes';
@@ -23,9 +23,13 @@ import { ContractUpdateSubmitDialog } from './ContractUpdateSubmitDialog';
 
 export const ContractUpdateWizardLayout = () => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const location = useLocation<{ returnTo?: string } | undefined>();
-  const { partyId, productId } = useParams<{ partyId: string; productId: string }>();
+  const history = useNavigate();
+  const location = useLocation();
+  const { partyId, productId } = useParams();
+  if (!partyId || !productId) {
+    throw new Error('Contract update wizard route requires partyId and productId');
+  }
+  const locationState = location.state as { returnTo?: string } | null;
   const party = useAppSelector(partiesSelectors.selectPartySelected);
   const products = useAppSelector(partiesSelectors.selectPartySelectedProducts);
   const { hasPermission } = usePermissions();
@@ -47,15 +51,13 @@ export const ContractUpdateWizardLayout = () => {
 
   const confirmExit = () => {
     dispatch({ type: 'reset' });
-    history.push(resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId }));
+    void history(resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId }));
   };
 
   const goBack = () => {
     if (state.activeStep === 0) {
-      history.replace(
-        location.state?.returnTo ??
-          resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId })
-      );
+      void history(locationState?.returnTo ??
+          resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId }), { replace: true });
     } else {
       dispatch({ type: 'back' });
     }
@@ -74,7 +76,7 @@ export const ContractUpdateWizardLayout = () => {
 
   const confirmSubmit = () => {
     if (!hasUpdateContractPermission) {
-      history.replace(resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId }));
+      void history(resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId }), { replace: true });
       return;
     }
 
@@ -86,9 +88,7 @@ export const ContractUpdateWizardLayout = () => {
       : Promise.reject(new Error('Selected party not available'))
     )
       .then(() =>
-        history.replace(
-          resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE_SUCCESS, { partyId, productId })
-        )
+        history(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE_SUCCESS, { partyId, productId }), { replace: true })
       )
       .catch((reason) => {
         // The KO page is the user feedback, the error is only tracked
@@ -99,9 +99,7 @@ export const ContractUpdateWizardLayout = () => {
           techDescription: `An error occurred while requesting the contract update of party ${partyId} and product ${productId}`,
           toNotify: false,
         });
-        history.replace(
-          resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE_ERROR, { partyId, productId })
-        );
+        void history(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE_ERROR, { partyId, productId }), { replace: true });
       })
       .finally(() => setLoading(false));
   };

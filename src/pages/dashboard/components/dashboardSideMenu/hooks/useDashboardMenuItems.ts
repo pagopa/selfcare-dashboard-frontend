@@ -18,7 +18,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useIsPagoPaUser } from '../../../../../hooks/useIsPagoPaUser';
 import { Party } from '../../../../../model/Party';
 import { useAppDispatch } from '../../../../../redux/hooks';
@@ -58,7 +58,7 @@ export function useDashboardMenuItems({
   setDrawerOpen,
 }: Params): Array<MenuItem> {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const location = useLocation();
   const onExit = useUnloadEventOnExit();
   const addError = useErrorDispatcher();
@@ -88,7 +88,7 @@ export function useDashboardMenuItems({
   const navigateTo = useCallback(
     (path: string) => {
       onExit(() => {
-        history.push(path);
+        void history(path);
         setDrawerOpen(false);
       });
     },

@@ -4,9 +4,9 @@ import { theme } from '@pagopa/mui-italia';
 import { render } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Router } from 'react-router-dom';
 import { Party } from '../model/Party';
 import { createStore } from '../redux/store';
+import HistoryRouter from './HistoryRouter';
 
 export const renderWithProviders = (
   component: React.ReactElement,
@@ -17,11 +17,11 @@ export const renderWithProviders = (
   const history = injectedHistory || createMemoryHistory();
 
   render(
-    <Router history={history}>
+    <HistoryRouter history={history}>
       <Provider store={store}>
         <ThemeProvider theme={theme}>{component}</ThemeProvider>
       </Provider>
-    </Router>
+    </HistoryRouter>
   );
   return { store, history };
 };

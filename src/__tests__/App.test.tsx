@@ -4,7 +4,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Router } from 'react-router-dom';
+import Router from '../utils/HistoryRouter';
 import { Mock } from 'vitest';
 import App from '../App';
 import {

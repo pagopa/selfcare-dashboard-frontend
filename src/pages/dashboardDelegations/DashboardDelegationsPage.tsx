@@ -10,7 +10,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { DelegationResource } from '../../api/generated/b4f-dashboard/DelegationResource';
 import { Party } from '../../model/Party';
 import { Product } from '../../model/Product';
@@ -25,7 +25,7 @@ type Props = {
 export default function DashboardDelegationsPage({ party, delegableProducts }: Readonly<Props>) {
   const { t } = useTranslation();
   const onExit = useUnloadEventOnExit();
-  const history = useHistory();
+  const history = useNavigate();
   const addError = useErrorDispatcher();
   const { hasPermission } = usePermissions();
 
@@ -67,11 +67,9 @@ export default function DashboardDelegationsPage({ party, delegableProducts }: R
 
   const goToAddDelegationsPage = (productId?: string) =>
     onExit(() =>
-      history.push(
-        resolvePathVariables(DASHBOARD_ROUTES.ADD_DELEGATE.path, {
+      history(resolvePathVariables(DASHBOARD_ROUTES.ADD_DELEGATE.path, {
           partyId: party.partyId,
-        }).concat(productId ? `?productId=${productId}` : '')
-      )
+        }).concat(productId ? `?productId=${productId}` : ''))
     );
 
   return (

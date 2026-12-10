@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Route } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { Product } from '../../../../../../model/Product';
 import { partiesActions } from '../../../../../../redux/slices/partiesSlice';
 import { createStore } from '../../../../../../redux/store';
@@ -14,11 +14,16 @@ test('renders the description with the product name, the roles link and the form
     partiesActions.setPartySelectedProducts([{ id: 'prod-io', title: 'IO' } as Product])
   );
   renderWithProviders(
-    <Route path="/:partyId/:productId">
-      <ContractUpdateWizardProvider>
-        <AddLRStep />
-      </ContractUpdateWizardProvider>
-    </Route>,
+    <Routes>
+      <Route
+        path="/:partyId/:productId"
+        element={
+          <ContractUpdateWizardProvider>
+            <AddLRStep />
+          </ContractUpdateWizardProvider>
+        }
+      />
+    </Routes>,
     store,
     createMemoryHistory({ initialEntries: ['/party-1/prod-io'] })
   );

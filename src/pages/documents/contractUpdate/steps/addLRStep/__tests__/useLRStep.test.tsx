@@ -2,7 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { ReactNode } from 'react';
 import { Provider } from 'react-redux';
-import { Route, Router } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../../../../../utils/HistoryRouter';
 import { Product } from '../../../../../../model/Product';
 import { partiesActions } from '../../../../../../redux/slices/partiesSlice';
 import { createStore } from '../../../../../../redux/store';
@@ -18,9 +19,12 @@ const renderLRStep = (products?: Array<Product>) => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>
       <Router history={history}>
-        <Route path="/:partyId/:productId">
-          <ContractUpdateWizardProvider>{children}</ContractUpdateWizardProvider>
-        </Route>
+        <Routes>
+          <Route
+            path="/:partyId/:productId"
+            element={<ContractUpdateWizardProvider>{children}</ContractUpdateWizardProvider>}
+          />
+        </Routes>
       </Router>
     </Provider>
   );

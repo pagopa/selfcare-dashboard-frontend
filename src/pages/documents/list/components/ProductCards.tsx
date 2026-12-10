@@ -8,7 +8,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Party } from '../../../../model/Party';
 import { Product } from '../../../../model/Product';
 import { DASHBOARD_ROUTES } from '../../../../routes';
@@ -45,7 +45,7 @@ const ProductCard = ({
   onAddDocument,
 }: ProductCardProps) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const { product, productId, parentProduct, parentProductId } = documentProduct;
   const hasMissingDocument = status?.contractUpdateRequired === true;
   const title =
@@ -77,11 +77,9 @@ const ProductCard = ({
     });
     const subProductQuery = baseProductId !== productId ? `&subProductId=${productId}` : '';
 
-    history.push(
-      `${baseUrl}?productId=${baseProductId}${subProductQuery}&productTitle=${encodeURIComponent(
+    void history(`${baseUrl}?productId=${baseProductId}${subProductQuery}&productTitle=${encodeURIComponent(
         displayedTitle
-      )}`
-    );
+      )}`);
   };
 
   return (
@@ -167,7 +165,7 @@ const ProductCards: React.FC<ProductCardsProps> = ({
 }) => {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const history = useHistory();
+  const history = useNavigate();
   const location = useLocation();
   const [pendingRequestProductId, setPendingRequestProductId] = useState<string>();
 
@@ -196,13 +194,10 @@ const ProductCards: React.FC<ProductCardsProps> = ({
       return;
     }
 
-    history.push(
-      resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, {
+    void history(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, {
         partyId: party.partyId,
         productId,
-      }),
-      { returnTo: `${location.pathname}${location.search}${location.hash}` }
-    );
+      }), { state: { returnTo: `${location.pathname}${location.search}${location.hash}` } });
   };
 
   const renderProductCard = (documentProduct: DocumentProduct) => {

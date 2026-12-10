@@ -5,7 +5,8 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { useMemo } from 'react';
-import { Route, Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../utils/HistoryRouter';
 import { DashboardAdminMicrofrontendProps } from '../microcomponents/dashboardMicrocomponentsUtils';
 import ROUTES, { BASE_ROUTE, DASHBOARD_ROUTES, RoutesObject } from '../routes';
 import { createStore } from '../redux/store';
@@ -62,11 +63,9 @@ describe('routes', () => {
       });
       const RequestComponent = ROUTES.ADMIN_PARTY_DETAIL.component as React.ComponentType;
       return renderWithProviders(
-        <Switch>
-          <Route path={ROUTES.ADMIN_PARTY_DETAIL.path}>
-            <RequestComponent />
-          </Route>
-        </Switch>,
+        <Routes>
+          <Route path={ROUTES.ADMIN_PARTY_DETAIL.path} element={<RequestComponent />} />
+        </Routes>,
         store,
         history
       );
@@ -181,11 +180,9 @@ describe('routes', () => {
 
     render(
       <Router history={history}>
-        <Switch>
-          <Route path={SUBPATH_DEFAULT.path}>
-            <RedirectComponent />
-          </Route>
-        </Switch>
+        <Routes>
+          <Route path={SUBPATH_DEFAULT.path} element={<RedirectComponent />} />
+        </Routes>
       </Router>
     );
 

@@ -19,7 +19,7 @@ import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyt
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import {
   DocumentResource,
   TypeEnum as DocumentTypeEnum,
@@ -66,7 +66,7 @@ const openFileInTab = (tab: Window, blob: Blob) => {
 
 const DashboardDocumentsDetail = ({ party, products }: DocDetailsProps) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const showBackComponent = useMediaQuery('@media (max-width: 600px)');
   const addError = useErrorDispatcher();
   const setLoadingDocumentsList = useLoading(LOADING_TASK_FETCH_DOCUMENTS_LIST);
@@ -218,7 +218,7 @@ const DashboardDocumentsDetail = ({ party, products }: DocDetailsProps) => {
     <Grid sx={{ width: '100%', px: 3, mt: 3 }}>
       {showBackComponent && (
         <BackComponent
-          goBack={() => history.goBack()}
+          goBack={() => history(-1)}
           backLabel={t('documents.backButton')}
           color={'primary.main'}
         />
@@ -231,9 +231,7 @@ const DashboardDocumentsDetail = ({ party, products }: DocDetailsProps) => {
         >
           <ButtonNaked
             onClick={() =>
-              history.push(
-                resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId: party.partyId })
-              )
+              history(resolvePathVariables(DASHBOARD_ROUTES.DOCUMENTS.path, { partyId: party.partyId }))
             }
             size="medium"
           >

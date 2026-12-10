@@ -14,7 +14,7 @@ import { storageUserOps } from '@pagopa/selfcare-common-frontend/lib/utils/stora
 import { isPecEmail } from '@pagopa/selfcare-common-frontend/lib/utils/utils';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { DashboardApi } from '../../api/DashboardApiClient';
 import { useIsPagoPaUser } from '../../hooks/useIsPagoPaUser';
 import { GeographicTaxonomyDto } from '../../api/generated/b4f-dashboard/GeographicTaxonomyDto';
@@ -74,7 +74,7 @@ const DashboardOverview = ({ party, products }: Props) => {
   const setLoadingGetAttachmentStatus = useLoading(LOADING_TASK_FETCH_ATTACHMENT_STATUS);
   const setLoadingGetUserOtpEmailInfo = useLoading(LOADING_TASK_FETCH_USER_OTP_EMAIL_INFO);
   const addError = useErrorDispatcher();
-  const history = useHistory();
+  const history = useNavigate();
   const dispatch = useAppDispatch();
   const setPartyUpdated = (partyUpdated: Party) => {
     dispatch(partiesActions.setPartySelected(partyUpdated));
@@ -390,10 +390,11 @@ const DashboardOverview = ({ party, products }: Props) => {
             cta={{
               label: t('overview.pecOtp.modifyButton'),
               onClick: () => {
-                history.push(
-                  `${import.meta.env.BASE_URL}/${
-                    userOtpEmailInfo?.otpReferenceInstitutionId
-                  }/users/${userOtpEmailInfo?.userId}/edit`
+                void history(
+                  resolvePathVariables(`${ENV.ROUTES.USERS_DETAIL}/edit`, {
+                    partyId: userOtpEmailInfo?.otpReferenceInstitutionId ?? '',
+                    userId: userOtpEmailInfo?.userId ?? '',
+                  })
                 );
               },
             }}

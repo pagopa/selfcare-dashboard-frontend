@@ -1,6 +1,6 @@
 // src/pages/dashboard/dashboard.utils.ts
 import React from 'react';
-import { Route } from 'react-router-dom';
+import { Route } from 'react-router';
 import { Party } from '../../../model/Party';
 import { Product, ProductsMap } from '../../../model/Product';
 import { RouteConfig, RoutesObject } from '../../../routes';
@@ -52,8 +52,7 @@ export const getButtonText = (pathname: string, t: (key: string) => string): str
 };
 
 /**
- * Recursively build <Route /> elements from the routes object.
- * This mirrors the original logic but lives here as a pure renderer helper.
+ * Flatten the route config into React Router v7 route elements.
  */
 export const buildRoutes = (
   party: Party,
@@ -62,26 +61,30 @@ export const buildRoutes = (
   productsMap: ProductsMap,
   decorators: DashboardDecoratorsType,
   rs: RoutesObject
-) =>
-  Object.values(rs).map((route, i) => {
+) : Array<React.ReactElement> =>
+  Object.values(rs).flatMap((route, i) => {
     const { path, exact, component: Component, subRoutes } = route;
     const decoratorResult = Component ? reduceDecorators(decorators, route) : undefined;
     const WrappedComponent = Component && decoratorResult ? decoratorResult(Component) : undefined;
-    return (
-      <Route path={path} exact={exact} key={i}>
-        {WrappedComponent && (
-          <WrappedComponent
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-          />
-        )}
-        {subRoutes && Object.keys(subRoutes).length > 0 && (
-          <React.Fragment>
-            {buildRoutes(party, products, activeProducts, productsMap, decorators, subRoutes)}
-          </React.Fragment>
-        )}
-      </Route>
-    );
+    return [
+      ...(WrappedComponent
+        ? [
+            <Route
+              key={`${path}-${i}`}
+              path={exact === false && !path.includes('*') ? `${path.replace(/\/$/, '')}/*` : path}
+              element={
+                <WrappedComponent
+                  party={party}
+                  products={products}
+                  activeProducts={activeProducts}
+                  productsMap={productsMap}
+                />
+              }
+            />,
+          ]
+        : []),
+      ...(subRoutes && Object.keys(subRoutes).length > 0
+        ? buildRoutes(party, products, activeProducts, productsMap, decorators, subRoutes)
+        : []),
+    ];
   });
