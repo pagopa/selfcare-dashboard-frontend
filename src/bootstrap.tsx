@@ -31,7 +31,7 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <HistoryRouter history={history}>
+      <HistoryRouter history={history} store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <App />

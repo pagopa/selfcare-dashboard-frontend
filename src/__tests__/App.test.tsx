@@ -7,12 +7,8 @@ import { Provider } from 'react-redux';
 import Router from '../utils/HistoryRouter';
 import { Mock } from 'vitest';
 import App from '../App';
-import {
-  verifyMockExecution as verifyLoginMockExecution,
-} from '../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin';
-import {
-  verifyMockExecution as verifyPartiesMockExecution,
-} from '../decorators/__mocks__/withParties';
+import { verifyMockExecution as verifyLoginMockExecution } from '../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin';
+import { verifyMockExecution as verifyPartiesMockExecution } from '../decorators/__mocks__/withParties';
 import { verifyMockExecution as verifySelectedPartyMockExecution } from '../decorators/__mocks__/withSelectedParty';
 import { useIsPagoPaUser } from '../hooks/useIsPagoPaUser';
 import { BaseParty } from '../model/Party';
@@ -21,7 +17,9 @@ import { getPermissionsAdminService } from '../services/adminService';
 import { mockedBaseParties } from '../services/__mocks__/partyService';
 
 vi.mock('@pagopa/selfcare-common-frontend/lib/decorators/withLogin', async () => {
-  const actual = await vi.importActual('../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin');
+  const actual = await vi.importActual(
+    '../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin'
+  );
   return {
     default: (actual as any).default,
     __esModule: true,
@@ -32,6 +30,15 @@ vi.mock('../decorators/withSelectedParty');
 vi.mock('../hooks/useIsPagoPaUser', () => ({ useIsPagoPaUser: vi.fn(() => false) }));
 vi.mock('../services/adminService', () => ({
   getPermissionsAdminService: vi.fn(() => Promise.resolve({ items: [] })),
+}));
+vi.mock('../pages/dashboardOverview/DashboardOverview', () => ({
+  default: () => <div>Dashboard overview content</div>,
+}));
+vi.mock('../pages/documents/list/DashboardDocumentsPage', () => ({
+  default: () => <div>Dashboard documents content</div>,
+}));
+vi.mock('../pages/dashboard/hooks/useDocumentsVisibility', () => ({
+  useDocumentsSectionVisibility: () => true,
 }));
 
 const renderApp = (
@@ -87,6 +94,14 @@ test('Test routing ', async () => {
   verifySelectedPartyMockExecution(store.getState());
 });
 
+test.each([
+  ['/dashboard/1', 'Dashboard overview content'],
+  ['/dashboard/1/documents', 'Dashboard documents content'],
+])('renders real dashboard routing through App at %s', async (path, content) => {
+  renderApp(undefined, createMemoryHistory({ initialEntries: [path] }));
+  expect(await screen.findByText(content)).toBeInTheDocument();
+});
+
 describe('PagoPA admin routes', () => {
   beforeEach(() => {
     (useIsPagoPaUser as Mock).mockReturnValue(true);
@@ -119,9 +134,7 @@ describe('PagoPA admin routes', () => {
   test('renders the onboarding detail full page and reloads the admin permissions', async () => {
     (getPermissionsAdminService as Mock).mockClear();
     vi.mocked(getPermissionsAdminService).mockResolvedValueOnce({
-      items: [
-        { productId: 'prod-io', role: 'admin', permissions: [Actions.ManageAccountPage] },
-      ],
+      items: [{ productId: 'prod-io', role: 'admin', permissions: [Actions.ManageAccountPage] }],
     });
     const history = createMemoryHistory();
     history.push('/dashboard/admin/onboarding/token-1');

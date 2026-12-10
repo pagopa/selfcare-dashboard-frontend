@@ -231,3 +231,11 @@ Ensure you have **Yarn** and **Node.js** installed on your machine. You can chec
 
 ## Run Playwright Tests Locally
 - yarn playwright test
+
+## React Router v7 rollout
+
+Deploy the SELC and PNPG dashboard hosts first, then the Users, Groups, and Admin
+remotes as one coordinated release. The v7 remotes reuse the host router context.
+Mixed v5/v7 hosts and remotes are not supported during the transition; use a
+release/maintenance window rather than treating the intermediate state as a
+compatible deployment. No second set of remote URLs is required.

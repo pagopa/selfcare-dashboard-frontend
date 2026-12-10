@@ -47,6 +47,9 @@ CI (`.github/workflows/code_review.yaml`) runs build, lint, Danger and `test:cov
 - Vitest + jsdom + Testing Library, globals enabled (`describe/it/expect` without imports), setup in `src/setupTests.ts`.
 - `vitest.config.ts` aliases the remote modules (`selfcareUsers/RoutingUsers`, etc.) to `src/__mocks__/federation-env.tsx`; remote imports must keep matching those alias names or tests fail to resolve.
 - Tests live in `__tests__` folders next to the code; render helpers are in `src/utils/test-utils.tsx`.
+- Pass the Redux store to `HistoryRouter` at startup: it bridges history blocking
+  to the common-frontend unload-confirmation modal. A plain router alone does
+  not enable common-frontend's data-router navigation blocker.
 
 ## Conventions
 
