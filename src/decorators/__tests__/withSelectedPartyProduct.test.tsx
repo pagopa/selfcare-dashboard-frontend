@@ -2,7 +2,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Route, Router } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../utils/HistoryRouter';
 import { Product } from '../../model/Product';
 import { buildEmptyProductRolesLists, ProductRolesLists } from '../../model/ProductRole';
 import { partiesActions } from '../../redux/slices/partiesSlice';
@@ -38,9 +39,12 @@ const renderDecorated = (productId: string) => {
   render(
     <Router history={history}>
       <Provider store={store}>
-        <Route path="/dashboard/:partyId/:productId">
-          <DecoratedComponent products={mockedPartyProducts} />
-        </Route>
+        <Routes>
+          <Route
+            path="/dashboard/:partyId/:productId"
+            element={<DecoratedComponent products={mockedPartyProducts} />}
+          />
+        </Routes>
       </Provider>
     </Router>
   );

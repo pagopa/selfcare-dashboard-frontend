@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { Route, Switch } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { DashboardAdminMicrofrontendProps } from '../microcomponents/dashboardMicrocomponentsUtils';
-import { ENV } from '../utils/env';
 
 const FederationMock = () => <div data-testid="federation-mock" />;
 
@@ -10,30 +9,9 @@ const AdminRoutesMock = ({
 }: {
   decorators: NonNullable<DashboardAdminMicrofrontendProps['decorators']>;
 }) => {
+  const { pathname } = useLocation();
   const AdminPage = useMemo(() => decorators.withAdminPermissions(FederationMock), [decorators]);
-  return (
-    <Switch>
-      <Route
-        path={[
-          ENV.ROUTES.ADMIN_SEARCH,
-          ENV.ROUTES.ADMIN_ONBOARDINGS,
-          ENV.ROUTES.ADMIN_PARTY_DETAIL,
-        ]}
-        exact
-      >
-        <AdminPage />
-      </Route>
-      <Route
-        path={[`${ENV.ROUTES.ADMIN_SEARCH}/:partyId`, `${ENV.ROUTES.ADMIN_ONBOARDINGS}/:partyId`]}
-        exact
-      >
-        <AdminPage key="party-detail" />
-      </Route>
-      <Route>
-        <FederationMock />
-      </Route>
-    </Switch>
-  );
+  return <AdminPage key={pathname} />;
 };
 
 const RemoteMock = ({ decorators }: Partial<DashboardAdminMicrofrontendProps>) =>

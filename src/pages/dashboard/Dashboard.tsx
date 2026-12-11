@@ -4,13 +4,14 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'react-redux';
-import { Redirect, Route, Switch, matchPath, useHistory, useParams } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, matchPath, useParams } from 'react-router';
+import { useLocation } from 'react-router';
 
 import { useAppSelector } from '../../redux/hooks';
 import { partiesSelectors } from '../../redux/slices/partiesSlice';
 import { DASHBOARD_ROUTES } from '../../routes';
 import { ENV } from '../../utils/env';
+import { history as dashboardHistory } from '../../utils/history';
 
 import withProductRolesMap from '../../decorators/withProductsRolesMap';
 import withSelectedParty from '../../decorators/withSelectedParty';
@@ -33,7 +34,7 @@ import { Product, ProductsMap } from '../../model/Product';
 import DashboardShell from './DashboardShell';
 import { useDashboardData } from './hooks/useDashboardData';
 import { useDocumentsSectionVisibility } from './hooks/useDocumentsVisibility';
-import { buildRoutes } from './utils/dashboard-utils';
+import { buildRoutes, getRelativeRoutePath } from './utils/dashboard-utils';
 
 export type DashboardPageProps = {
   party: Party;
@@ -60,7 +61,7 @@ const DocumentsAccess = ({
   visibility: boolean | undefined;
   children: React.ReactNode;
 }) => {
-  const { partyId } = useParams<{ partyId: string }>();
+  const { partyId } = useParams();
   const { t } = useTranslation();
   if (isPagoPa) {
     return <>{children}</>;
@@ -69,7 +70,12 @@ const DocumentsAccess = ({
     return <CircularProgress aria-label={t('documents.title')} />;
   }
   if (!visibility) {
-    return <Redirect to={resolvePathVariables(DASHBOARD_ROUTES.OVERVIEW.path, { partyId })} />;
+    return (
+      <Navigate
+        to={resolvePathVariables(DASHBOARD_ROUTES.OVERVIEW.path, { partyId: partyId ?? '' })}
+        replace
+      />
+    );
   }
   return <>{children}</>;
 };
@@ -78,7 +84,6 @@ const Dashboard: React.FC = () => {
   const { i18n } = useTranslation();
   const theme = useTheme();
 
-  const history = useHistory();
   const location = useLocation();
   const store = useStore();
   const isPagoPa = useIsPagoPaUser();
@@ -142,7 +147,7 @@ const Dashboard: React.FC = () => {
     `${ENV.ROUTES.USERS}/:userId/edit`,
     `${ENV.ROUTES.USERS}/:userId/add-product`,
   ];
-  const match = matchPath(location.pathname, { path: paths, exact: true, strict: false });
+  const match = paths.some((path) => matchPath(path, location.pathname) !== null);
 
   if (!party || !products) {
     return <></>;
@@ -166,75 +171,101 @@ const Dashboard: React.FC = () => {
         minHeight: '100%',
       }}
     >
-      <Switch>
-        <Route path={ENV.ROUTES.USERS} exact={false}>
-          <RemoteRoutingUsers
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={history}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
-          />
-        </Route>
+      <Routes>
+        <Route
+          path={`${getRelativeRoutePath(ENV.ROUTES.USERS, ENV.ROUTES.OVERVIEW)}/*`}
+          element={
+            <RemoteRoutingUsers
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
+            />
+          }
+        />
 
-        <Route path={ENV.ROUTES.PRODUCT_USERS} exact={false}>
-          <RemoteRoutingProductUsers
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={history}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
-          />
-        </Route>
+        <Route
+          path={`${getRelativeRoutePath(ENV.ROUTES.PRODUCT_USERS, ENV.ROUTES.OVERVIEW)}/*`}
+          element={
+            <RemoteRoutingProductUsers
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
+            />
+          }
+        />
 
-        <Route path={ENV.ROUTES.GROUPS} exact={false}>
-          <RemoteRoutingGroups
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-            history={history}
-            store={store}
-            theme={theme}
-            i18n={i18n}
-            decorators={decorators}
-          />
-        </Route>
+        <Route
+          path={`${getRelativeRoutePath(ENV.ROUTES.GROUPS, ENV.ROUTES.OVERVIEW)}/*`}
+          element={
+            <RemoteRoutingGroups
+              party={party}
+              products={products}
+              activeProducts={activeProducts}
+              productsMap={productsMap}
+              history={dashboardHistory}
+              store={store}
+              theme={theme}
+              i18n={i18n}
+              decorators={decorators}
+            />
+          }
+        />
 
-        <Route path={DASHBOARD_ROUTES.ADD_DELEGATE.path} exact>
-          <AddDelegationPage delegableProducts={delegableProducts} party={party} />
-        </Route>
+        <Route
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.ADD_DELEGATE.path, ENV.ROUTES.OVERVIEW)}
+          element={<AddDelegationPage delegableProducts={delegableProducts} party={party} />}
+        />
 
-        <Route path={DASHBOARD_ROUTES.DELEGATIONS.path} exact>
-          <DashboardDelegationsPage party={party} delegableProducts={delegableProducts} />
-        </Route>
+        <Route
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DELEGATIONS.path, ENV.ROUTES.OVERVIEW)}
+          element={<DashboardDelegationsPage party={party} delegableProducts={delegableProducts} />}
+        />
 
-        <Route path={DASHBOARD_ROUTES.TECHPARTNER.path} exact>
-          <DashboardHandleDelegatesPage party={party} />
-        </Route>
+        <Route
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.TECHPARTNER.path, ENV.ROUTES.OVERVIEW)}
+          element={<DashboardHandleDelegatesPage party={party} />}
+        />
 
-        <Route path={DASHBOARD_ROUTES.DOCUMENTS.path} exact>
-          <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
-            <DashboardDocuments party={party} products={products} />
-          </DocumentsAccess>
-        </Route>
+        <Route
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DOCUMENTS.path, ENV.ROUTES.OVERVIEW)}
+          element={
+            <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
+              <DashboardDocuments party={party} products={products} />
+            </DocumentsAccess>
+          }
+        />
 
-        <Route path={DASHBOARD_ROUTES.DOCUMENTS_DETAIL.path} exact>
-          <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
-            <DashboardDocumentsDetail party={party} products={products} />
-          </DocumentsAccess>
-        </Route>
+        <Route
+          path={getRelativeRoutePath(DASHBOARD_ROUTES.DOCUMENTS_DETAIL.path, ENV.ROUTES.OVERVIEW)}
+          element={
+            <DocumentsAccess party={party} isPagoPa={isPagoPa} visibility={documentsVisibility}>
+              <DashboardDocumentsDetail party={party} products={products} />
+            </DocumentsAccess>
+          }
+        />
 
-        {buildRoutes(party, products, activeProducts, productsMap, decorators, DASHBOARD_ROUTES)}
-      </Switch>
+        {buildRoutes(
+          party,
+          products,
+          activeProducts,
+          productsMap,
+          decorators,
+          DASHBOARD_ROUTES,
+          ENV.ROUTES.OVERVIEW
+        )}
+      </Routes>
     </DashboardShell>
   );
 };

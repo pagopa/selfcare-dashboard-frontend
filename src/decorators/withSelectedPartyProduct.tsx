@@ -2,7 +2,7 @@ import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useEr
 import useLoading from '@pagopa/selfcare-common-frontend/lib/hooks/useLoading';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect } from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useProductRoles } from '../hooks/useProductRoles';
 import { useSelectedPartyProduct } from '../hooks/useSelectedPartyProduct';
 import { Party } from '../model/Party';
@@ -30,7 +30,10 @@ export default function withSelectedPartyProduct<T extends WrappedComponentProps
 
   const ComponentWithSelectedPartyProduct = (props: T) => {
     const { partyId, productId } = useParams<ProductUrlParams>();
-    const history = useHistory();
+    if (!partyId || !productId) {
+      throw new Error('Using withSelectedPartyProduct under a path without partyId or productId');
+    }
+    const history = useNavigate();
     const selectedPartyProduct = useSelectedPartyProduct(productId, props.products);
     const party = useAppSelector(partiesSelectors.selectPartySelected);
     const addError = useErrorDispatcher();
@@ -46,7 +49,11 @@ export default function withSelectedPartyProduct<T extends WrappedComponentProps
           toNotify: false,
           error: new Error('INVALID_PARTY_PRODUCT_ID'),
           onClose: () =>
-            history.push(resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, { partyId })),
+            history(
+              partyId
+                ? resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, { partyId })
+                : ROUTES.PARTY_SELECTION.path
+            ),
         });
       }
     }, [selectedPartyProduct]);

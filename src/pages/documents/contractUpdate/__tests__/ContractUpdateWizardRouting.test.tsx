@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { setProductPermissions } from '@pagopa/selfcare-common-frontend/lib/redux/slices/permissionsSlice';
 import { createMemoryHistory } from 'history';
-import { Route, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import Layout from '../../../../components/Layout/Layout';
 import routes from '../../../../routes';
 import { createStore } from '../../../../redux/store';
@@ -51,13 +51,15 @@ test('routes outside the dashboard shell and hides only the secondary header dur
   );
   renderWithProviders(
     <Layout>
-      <Switch>
+      <Routes>
         {Object.values(routes).map(({ path, exact, component: Component }) => (
-          <Route key={path} path={path} exact={exact}>
-            {Component && <Component />}
-          </Route>
+          <Route
+            key={path}
+            path={exact === false && !path.includes('*') ? `${path.replace(/\/$/, '')}/*` : path}
+            element={Component ? <Component /> : null}
+          />
         ))}
-      </Switch>
+      </Routes>
     </Layout>,
     store,
     history

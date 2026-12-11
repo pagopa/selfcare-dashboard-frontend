@@ -5,7 +5,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { PropsWithChildren } from 'react';
 import { Provider } from 'react-redux';
-import { Router } from 'react-router-dom';
+import Router from '../../../../../../utils/HistoryRouter';
 import { Mock } from 'vitest';
 import { partiesActions } from '../../../../../../redux/slices/partiesSlice';
 import { createStore } from '../../../../../../redux/store';

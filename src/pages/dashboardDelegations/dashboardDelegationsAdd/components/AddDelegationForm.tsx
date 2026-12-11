@@ -26,7 +26,7 @@ import {
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { BrokerResource } from '../../../../api/generated/b4f-dashboard/BrokerResource';
 import { DelegationResource } from '../../../../api/generated/b4f-dashboard/DelegationResource';
 import { Party } from '../../../../model/Party';
@@ -48,7 +48,7 @@ export default function AddDelegationForm({
   party,
   selectedProductByQuery,
 }: Readonly<Props>) {
-  const history = useHistory();
+  const history = useNavigate();
   const onExit = useUnloadEventOnExit();
   const { t } = useTranslation();
   const addError = useErrorDispatcher();
@@ -168,9 +168,7 @@ export default function AddDelegationForm({
             title: t('addDelegationPage.delegationSuccessfulCreated'),
             message: '',
           });
-          history.push(
-            resolvePathVariables(DASHBOARD_ROUTES.DELEGATIONS.path, { partyId: party.partyId })
-          );
+          void history(resolvePathVariables(DASHBOARD_ROUTES.DELEGATIONS.path, { partyId: party.partyId }));
         })
         .catch((reason) => {
           const alreadyDelegated = reason.httpStatus === 409;
@@ -453,11 +451,9 @@ export default function AddDelegationForm({
           size="medium"
           onClick={() =>
             onExit(() =>
-              history.push(
-                resolvePathVariables(DASHBOARD_ROUTES.DELEGATIONS.path, {
+              history(resolvePathVariables(DASHBOARD_ROUTES.DELEGATIONS.path, {
                   partyId: party.partyId,
-                })
-              )
+                }))
             )
           }
         >

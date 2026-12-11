@@ -2,7 +2,7 @@ import { Grid } from '@mui/material';
 import { TitleBox, usePermissions } from '@pagopa/selfcare-common-frontend/lib';
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../../components/ProductNavigationBar';
 import { Party } from '../../../model/Party';
 import { Product } from '../../../model/Product';
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export default function AddDelegationPage({ delegableProducts, party }: Readonly<Props>) {
-  const history = useHistory();
+  const history = useNavigate();
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
 
@@ -29,7 +29,7 @@ export default function AddDelegationPage({ delegableProducts, party }: Readonly
   );
 
   const goBack = () => {
-    history.goBack();
+    void history(-1);
   };
 
   return (

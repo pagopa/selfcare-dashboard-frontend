@@ -74,9 +74,9 @@ export default defineConfig(({ mode }) => {
             singleton: true,
             requiredVersion: dependencies['react-redux'],
           },
-          'react-router-dom': {
+          'react-router': {
             singleton: true,
-            requiredVersion: dependencies['react-router-dom'],
+            requiredVersion: dependencies['react-router'],
           },
           '@emotion/react': {
             singleton: true,
@@ -142,10 +142,10 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
-      dedupe: ['react', 'react-dom', 'react-router-dom'],
+      dedupe: ['react', 'react-dom', 'react-router'],
     },
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-router-dom'],
+      include: ['react', 'react-dom', 'react-router'],
     },
     server: {
       port: 3000,

@@ -3,7 +3,7 @@ import { userActions } from '@pagopa/selfcare-common-frontend/lib/redux/slices/u
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { Route } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import type { Mock } from 'vitest';
 import { mockedUser } from '../../../../../../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin';
 import { Product } from '../../../../../../model/Product';
@@ -34,17 +34,22 @@ const renderStep = () => {
     partiesActions.setPartySelectedProducts([{ id: 'prod-io', title: 'IO' } as Product])
   );
   renderWithProviders(
-    <Route path="/:partyId/:productId">
-      <ContractUpdateWizardProvider
-        initialState={{
-          ...initialWizardState,
-          activeStep: 2,
-          draft: { ...initialWizardState.draft, legalRepresentative },
-        }}
-      >
-        <AddUsersStep />
-      </ContractUpdateWizardProvider>
-    </Route>,
+    <Routes>
+      <Route
+        path="/:partyId/:productId"
+        element={
+          <ContractUpdateWizardProvider
+            initialState={{
+              ...initialWizardState,
+              activeStep: 2,
+              draft: { ...initialWizardState.draft, legalRepresentative },
+            }}
+          >
+            <AddUsersStep />
+          </ContractUpdateWizardProvider>
+        }
+      />
+    </Routes>,
     store,
     createMemoryHistory({ initialEntries: ['/party-1/prod-io'] })
   );

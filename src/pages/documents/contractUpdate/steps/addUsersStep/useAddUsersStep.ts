@@ -4,7 +4,7 @@ import { userSelectors } from '@pagopa/selfcare-common-frontend/lib/redux/slices
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useAppSelector } from '../../../../../redux/hooks';
 import { partiesSelectors } from '../../../../../redux/slices/partiesSlice';
 import { fetchProductAdmins } from '../../../../../services/userService';
@@ -47,16 +47,23 @@ const errorTranslationKey = (error: PersonFieldError) =>
     ? `contractUpdateWizard.addUsers.errors.${error}`
     : `contractUpdateWizard.addLR.errors.${error}`;
 
+const requireContractUpdateParams = (partyId?: string, productId?: string) => {
+  if (!partyId || !productId) {
+    throw new Error('Contract update add-users route requires partyId and productId');
+  }
+  return { partyId, productId };
+};
+
 export const useAddUsersStep = () => {
   const { t } = useTranslation();
   const { state, dispatch } = useContractUpdateWizard();
-  const { partyId, productId } = useParams<{ partyId: string; productId: string }>();
+  const params = useParams<{ partyId: string; productId: string }>();
+  const { partyId, productId } = requireContractUpdateParams(params.partyId, params.productId);
   const loggedUser = useSelector(userSelectors.selectLoggedUser);
   const products = useAppSelector(partiesSelectors.selectPartySelectedProducts);
   const productName = products?.find((product) => product.id === productId)?.title ?? productId;
   const addError = useErrorDispatcher();
   const setLoading = useLoading(LOADING_TASK_FETCH_PRODUCT_ADMINS);
-
   // Users are fetched only once per wizard, so edits survive navigation between steps
   useEffect(() => {
     if (state.adminsStatus !== 'idle') {

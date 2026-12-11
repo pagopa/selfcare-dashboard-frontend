@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../../../utils/HistoryRouter';
 import { mockedParties } from '../../../../services/__mocks__/partyService';
 import { mockedPartyProducts } from '../../../../services/__mocks__/productService';
 import { buildRoutes, getButtonText, reduceDecorators } from '../dashboard-utils';
@@ -69,6 +70,7 @@ describe('buildRoutes', () => {
   };
   const Page = ({ party }: any) => <div>{`page of ${party.description}`}</div>;
   const Child = () => <div>child page</div>;
+  const DocumentsPage = () => <div>documents page</div>;
 
   const routes = {
     PARENT: {
@@ -79,6 +81,11 @@ describe('buildRoutes', () => {
       },
     },
     PAGE: { path: '/dashboard/:partyId', exact: true, component: Page, withProductRolesMap: true },
+    DOCUMENTS: {
+      path: '/dashboard/:partyId/documents',
+      exact: true,
+      component: DocumentsPage,
+    },
   } as any;
 
   const renderAt = (path: string) => {
@@ -86,7 +93,7 @@ describe('buildRoutes', () => {
     history.push(path);
     render(
       <Router history={history}>
-        <Switch>
+        <Routes>
           {buildRoutes(
             mockedParties[0],
             mockedPartyProducts,
@@ -95,7 +102,32 @@ describe('buildRoutes', () => {
             decorators,
             routes
           )}
-        </Switch>
+        </Routes>
+      </Router>
+    );
+  };
+
+  const renderAtNestedPath = (path: string) => {
+    const history = createMemoryHistory();
+    history.push(path);
+    const NestedRoutes = () => (
+      <Routes>
+        {buildRoutes(
+          mockedParties[0],
+          mockedPartyProducts,
+          mockedPartyProducts,
+          {},
+          decorators,
+          routes,
+          '/dashboard/:partyId'
+        )}
+      </Routes>
+    );
+    render(
+      <Router history={history}>
+        <Routes>
+          <Route path="/dashboard/:partyId/*" element={<NestedRoutes />} />
+        </Routes>
       </Router>
     );
   };
@@ -105,8 +137,23 @@ describe('buildRoutes', () => {
     expect(screen.getByText(`page of ${mockedParties[0].description}`)).toBeInTheDocument();
   });
 
+  it('renders the dashboard index route under its host route context', () => {
+    renderAtNestedPath('/dashboard/1');
+    expect(screen.getByText(`page of ${mockedParties[0].description}`)).toBeInTheDocument();
+  });
+
+  it('does not let the dashboard index route shadow nested pages', () => {
+    renderAtNestedPath('/dashboard/1/documents');
+    expect(screen.getByText('documents page')).toBeInTheDocument();
+  });
+
   it('renders nested sub routes of a route without component', () => {
     renderAt('/dashboard/1/parent/child');
+    expect(screen.getByText('child page')).toBeInTheDocument();
+  });
+
+  it('renders nested routes relative to the host route context', () => {
+    renderAtNestedPath('/dashboard/1/parent/child');
     expect(screen.getByText('child page')).toBeInTheDocument();
   });
 });

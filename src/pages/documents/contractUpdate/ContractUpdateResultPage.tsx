@@ -5,7 +5,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useAppSelector } from '../../../redux/hooks';
 import { partiesSelectors } from '../../../redux/slices/partiesSlice';
 import { DASHBOARD_ROUTES } from '../../../routes';
@@ -58,8 +58,11 @@ const useNextProductToUpdate = (
 
 const ContractUpdateResultPage = ({ outcome }: { outcome: Outcome }) => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const { partyId, productId } = useParams<{ partyId: string; productId: string }>();
+  const history = useNavigate();
+  const { partyId, productId } = useParams();
+  if (!partyId || !productId) {
+    throw new Error('Contract update result route requires partyId and productId');
+  }
   const party = useAppSelector(partiesSelectors.selectPartySelected);
   const products = useAppSelector(partiesSelectors.selectPartySelectedProducts);
   const { productPermissions } = usePermissions();
@@ -92,7 +95,7 @@ const ContractUpdateResultPage = ({ outcome }: { outcome: Outcome }) => {
   const Illustration = outcome === 'success' ? IllusMICompleted : IllusMIMaintenance;
   const backRoute =
     outcome === 'success' ? DASHBOARD_ROUTES.DOCUMENTS.path : DASHBOARD_ROUTES.OVERVIEW.path;
-  const goBack = () => history.push(resolvePathVariables(backRoute, { partyId }));
+  const goBack = () => history(resolvePathVariables(backRoute, { partyId }));
 
   return (
     <Box
@@ -140,12 +143,10 @@ const ContractUpdateResultPage = ({ outcome }: { outcome: Outcome }) => {
           onClose={() => setNextProductModalOpen(false)}
           onBackToDocuments={goBack}
           onContinue={() =>
-            history.push(
-              resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, {
+            history(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, {
                 partyId,
                 productId: nextProductId,
-              })
-            )
+              }))
           }
         />
       )}

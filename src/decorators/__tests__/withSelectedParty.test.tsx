@@ -1,7 +1,8 @@
 import { act, render, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Route, Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../utils/HistoryRouter';
 import type { Mock } from 'vitest';
 import { BaseParty, Party } from '../../model/Party';
 import { Product } from '../../model/Product';
@@ -57,11 +58,9 @@ const renderApp = async (
   render(
     <Router history={history}>
       <Provider store={store}>
-        <Switch>
-          <Route path="/:partyId">
-            <DecoratedComponent />
-          </Route>
-        </Switch>
+        <Routes>
+          <Route path="/:partyId" element={<DecoratedComponent />} />
+        </Routes>
       </Provider>
     </Router>
   );
@@ -111,7 +110,6 @@ test('generic fetch error adds a retryable error that redirects on close', async
 
   act(() => error.onClose?.());
   expect(history.location.pathname).toBe('/dashboard/party-selection');
-  // in this test router "/dashboard/..." still matches "/:partyId", so the decorator fetches again;
-  // wait for that request so its updates don't land after the test ends
-  await waitFor(() => expect(mockedFetchPartyDetails).toHaveBeenLastCalledWith('dashboard'));
+  // The v7 route `/:partyId` does not match the deeper `/dashboard/party-selection` path.
+  expect(mockedFetchPartyDetails).toHaveBeenCalledTimes(1);
 });

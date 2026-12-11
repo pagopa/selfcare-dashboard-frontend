@@ -1,7 +1,7 @@
 import { Grid, SxProps, Theme, useTheme } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { ReactNode, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 
 import { Party } from '../../model/Party';
 import DashboardSideMenuDesktop from './components/dashboardSideMenu/DashboardSideMenuDesktop';

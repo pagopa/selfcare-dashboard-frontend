@@ -1,6 +1,6 @@
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { ENV } from '../../../../utils/env';
 import { ContractUpdateConfirmDialog } from '../../contractUpdate/components/ContractUpdateConfirmDialog';
 
@@ -13,12 +13,14 @@ type Props = {
 
 export const PendingRequestDialog = ({ open, partyId, productId, onClose }: Props) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const location = useLocation();
 
   const startNewRequest = () =>
-    history.push(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, { partyId, productId }), {
-      returnTo: `${location.pathname}${location.search}${location.hash}`,
+    history(resolvePathVariables(ENV.ROUTES.CONTRACT_UPDATE, { partyId, productId }), {
+      state: {
+        returnTo: `${location.pathname}${location.search}${location.hash}`,
+      },
     });
 
   return (

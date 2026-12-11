@@ -3,7 +3,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { Route, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { ProductOnBoardingStatusEnum } from '../../../../api/generated/b4f-dashboard/OnboardedProductResource';
 import { StatusEnum } from '../../../../api/generated/b4f-dashboard/SubProductResource';
 import { Party } from '../../../../model/Party';
@@ -88,20 +88,12 @@ const renderWizard = (returnTo?: string, canUpdateContract = true) => {
     )
   );
   renderWithProviders(
-    <Switch>
-      <Route path={ENV.ROUTES.CONTRACT_UPDATE} exact>
-        <ContractUpdateWizardPage />
-      </Route>
-      <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} exact>
-        <ContractUpdateSuccessPage />
-      </Route>
-      <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} exact>
-        <ContractUpdateErrorPage />
-      </Route>
-      <Route path="/dashboard/:partyId/documents" exact>
-        <div>Elenco documenti</div>
-      </Route>
-    </Switch>,
+    <Routes>
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE} element={<ContractUpdateWizardPage />} />
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} element={<ContractUpdateSuccessPage />} />
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} element={<ContractUpdateErrorPage />} />
+      <Route path="/dashboard/:partyId/documents" element={<div>Elenco documenti</div>} />
+    </Routes>,
     store,
     history
   );
@@ -320,14 +312,10 @@ test.each([
     initialEntries: [`/dashboard/party-1/documents/product-1/update-contract/${outcome}`],
   });
   renderWithProviders(
-    <Switch>
-      <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} exact>
-        <ContractUpdateSuccessPage />
-      </Route>
-      <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} exact>
-        <ContractUpdateErrorPage />
-      </Route>
-    </Switch>,
+    <Routes>
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} element={<ContractUpdateSuccessPage />} />
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} element={<ContractUpdateErrorPage />} />
+    </Routes>,
     createStore(),
     history
   );
@@ -384,9 +372,9 @@ const renderSuccessPage = (
     ] as Array<Product>)
   );
   renderWithProviders(
-    <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} exact>
-      <ContractUpdateSuccessPage />
-    </Route>,
+    <Routes>
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_SUCCESS} element={<ContractUpdateSuccessPage />} />
+    </Routes>,
     store,
     history
   );
@@ -460,9 +448,9 @@ test('the error page does not look for other products to update', async () => {
     initialEntries: ['/dashboard/party-1/documents/product-1/update-contract/error'],
   });
   renderWithProviders(
-    <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} exact>
-      <ContractUpdateErrorPage />
-    </Route>,
+    <Routes>
+      <Route path={ENV.ROUTES.CONTRACT_UPDATE_ERROR} element={<ContractUpdateErrorPage />} />
+    </Routes>,
     createStore(),
     history
   );

@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { Party } from '../../../../../../model/Party';
 import { partiesActions } from '../../../../../../redux/slices/partiesSlice';
 import { createStore } from '../../../../../../redux/store';
@@ -19,7 +19,12 @@ const renderWithParty = (party?: Party, productId?: string) => {
           productId ? `/dashboard/party-1/documents/${productId}/update-contract` : '/',
         ]}
       >
-        <Route path={productId ? ENV.ROUTES.CONTRACT_UPDATE : '/'}>{children}</Route>
+        <Routes>
+          <Route
+            path={productId ? ENV.ROUTES.CONTRACT_UPDATE : '/'}
+            element={<>{children}</>}
+          />
+        </Routes>
       </MemoryRouter>
     </Provider>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Grid, Button, Paper, useTheme, Typography, Stack } from '@mui/material';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyticsService';
 import { useTranslation, Trans } from 'react-i18next';
@@ -22,7 +22,7 @@ export default function PartySelection({ parties }: Props) {
     parties.length === 1 ? parties[0] : null
   );
   const [disableBtn, setBtnDisable] = React.useState(true);
-  const history = useHistory();
+  const history = useNavigate();
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -89,11 +89,9 @@ export default function PartySelection({ parties }: Props) {
             disabled={disableBtn}
             onClick={() => {
               trackEvent('DASHBOARD_PARTY_SELECTION', { party_id: selectedParty?.partyId });
-              history.push(
-                resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
+              void history(resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
                   partyId: selectedParty?.partyId ?? '',
-                })
-              );
+                }));
             }}
           >
             {t('partySelection.continueButton')}

@@ -7,7 +7,7 @@ import { Actions, roleLabels } from '@pagopa/selfcare-common-frontend/lib/utils/
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { matchPath, useHistory, useLocation } from 'react-router-dom';
+import { matchPath, useNavigate, useLocation } from 'react-router';
 import withParties, { WithPartiesProps } from '../decorators/withParties';
 import { useIsPagoPaUser } from '../hooks/useIsPagoPaUser';
 import { useTokenExchange } from '../hooks/useTokenExchange';
@@ -32,12 +32,12 @@ type Props = WithPartiesProps & {
 const DashboardHeader = ({ onExit, loggedUser, parties }: Props) => {
   const { invokeProductBo } = useTokenExchange();
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const location = useLocation();
-  const isContractUpdateWizard = !!matchPath(location.pathname, {
-    path: ENV.ROUTES.CONTRACT_UPDATE,
-    exact: true,
-  });
+  const isContractUpdateWizard = !!matchPath(
+    { path: ENV.ROUTES.CONTRACT_UPDATE, end: true },
+    location.pathname
+  );
   const isPagoPa = useIsPagoPaUser();
   const isAdminArea = isAdminRoute(location.pathname);
 
@@ -204,11 +204,9 @@ const DashboardHeader = ({ onExit, loggedUser, parties }: Props) => {
             party_id: selectedParty.id,
           });
           onExit(() => {
-            history.push(
-              resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
+            void history(resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
                 partyId: selectedParty.id,
-              })
-            );
+              }));
           });
         }}
         maxCharactersNumberMultiLineItem={25}
