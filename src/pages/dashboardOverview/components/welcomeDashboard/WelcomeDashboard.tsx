@@ -1,7 +1,6 @@
 import Visibility from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
-import { Box, Button, Grid } from '@mui/material';
-import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
+import { Box, Button, Grid, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useIsPagoPaUser } from '../../../../hooks/useIsPagoPaUser';
 
@@ -23,13 +22,12 @@ export default function WelcomeDashboard({ setOpen }: Readonly<Props>) {
       justifyContent={'space-between'}
     >
       <Grid item sm={12} md={8}>
-        <TitleBox
-          title={title}
-          subTitle={subTitle}
-          mbTitle={2}
-          variantTitle="h4"
-          variantSubTitle="body1"
-        />
+        <Typography variant="h4" component="h1" mb={2}>
+          {title}
+        </Typography>
+        <Typography variant="body1" sx={{ fontSize: '18px' }}>
+          {subTitle}
+        </Typography>
       </Grid>
       <Grid item justifyContent={'end'} sm={12} md={4} textAlign={{ xs: 'left', md: 'end' }}>
         <Box>

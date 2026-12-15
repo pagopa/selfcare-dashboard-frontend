@@ -124,6 +124,7 @@ export default function NotActiveProductCard({
               >
                 <Typography
                   variant="h6"
+                  component="h3"
                   sx={{
                     ...truncateText,
                     WebkitLineClamp: 1,
@@ -139,6 +140,7 @@ export default function NotActiveProductCard({
               <Tooltip title={title.length > 21 ? title : ''} placement="top" arrow={true}>
                 <Typography
                   variant="h6"
+                  component="h3"
                   sx={{
                     ...truncateText,
                     WebkitLineClamp: 1,

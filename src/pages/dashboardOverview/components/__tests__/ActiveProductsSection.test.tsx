@@ -33,7 +33,7 @@ const cardIds = () => Array.from(document.querySelectorAll('.MuiCard-root')).map
 
 test('should render component ActiveProductsSection empty props', () => {
   renderWithProviders(<ActiveProductsSection party={mockedParties[4]} products={[]} />);
-  expect(screen.getByText('Prodotti attivi')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: 'Prodotti attivi' })).toBeInTheDocument();
   expect(cardIds()).toEqual([]);
 });
 
