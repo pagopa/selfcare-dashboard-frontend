@@ -1,6 +1,5 @@
-import { Grid } from '@mui/material';
+import { Grid, Typography } from '@mui/material';
 import { usePermissions } from '@pagopa/selfcare-common-frontend/lib';
-import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,12 +52,9 @@ export default function ActiveProductsSection({ party, products }: Readonly<Prop
 
   return (
     <React.Fragment>
-      <TitleBox
-        title={t('overview.activeProductsSection.title')}
-        mbTitle={2}
-        variantTitle="h5"
-        titleFontSize="22px"
-      />
+      <Typography variant="h5" component="h2" sx={{ fontSize: '22px' }} mb={2}>
+        {t('overview.activeProductsSection.title')}
+      </Typography>
       <Grid container spacing={3}>
         {party.products
           .filter(

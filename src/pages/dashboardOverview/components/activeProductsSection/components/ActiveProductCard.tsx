@@ -101,6 +101,7 @@ export default function ActiveProductCard({
               <Tooltip title={cardTitle.length > 20 ? cardTitle : ''} placement="top" arrow>
                 <Typography
                   variant="h6"
+                  component="h3"
                   sx={{
                     fontSize: '24px',
                     fontWeight: '400',

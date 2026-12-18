@@ -1,6 +1,5 @@
 /* eslint-disable sonarjs/no-identical-functions */
-import { Grid } from '@mui/material';
-import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
+import { Grid, Typography } from '@mui/material';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Party } from '../../../../model/Party';
@@ -17,13 +16,9 @@ export default function NotActiveProductsSection({ party, filteredProducts }: Re
 
   return (
     <React.Fragment>
-      <TitleBox
-        title={t('overview.notActiveProductsSection.title')}
-        mbTitle={2}
-        mtTitle={5}
-        variantTitle="h5"
-        titleFontSize="22px"
-      />
+      <Typography variant="h5" component="h2" sx={{ fontSize: '22px' }} mt={5} mb={2}>
+        {t('overview.notActiveProductsSection.title')}
+      </Typography>
       <Grid container spacing={3}>
         {filteredProducts.map((product) => (
           <NotActiveProductCardContainer key={product.id} party={party} product={product} />
